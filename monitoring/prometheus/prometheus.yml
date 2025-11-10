@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093
+
+scrape_configs:
+  # Prometheus lui-même
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # PostgreSQL Exporter
+  - job_name: "postgres"
+    static_configs:
+      - targets: ["postgres_exporter:9187"]
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # Node Exporter (système)
+  - job_name: "node"
+    static_configs:
+      - targets: ["node_exporter:9100"]
+    scrape_interval: 30s
+
+  # PostgreSQL directement (si vous ajoutez un exporter custom)
+  - job_name: "postgresql-db"
+    static_configs:
+      - targets: ["db:5432"]
+    scrape_interval: 60s
+    metrics_path: /metrics
+    scrape_timeout: 10s
